@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050307">
+<title>Грязнульке 🫶</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050307;color:#ffd8f2;font-family:Arial,sans-serif}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  header{position:absolute;top:calc(env(safe-area-inset-top,0px) + 26px);left:0;width:100%;text-align:center;font-size:clamp(24px,7vw,34px);font-weight:700;letter-spacing:.3px;text-shadow:0 0 8px #ff69c8,0 0 22px #ff2ca7}
+  canvas{width:100vw;height:78vh;display:block}
+  .hint{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);font-size:12px;letter-spacing:2px;color:#b77a9e;opacity:.75}
+</style>
+</head>
+<body>
+<header>Грязнульке 🫶</header>
+<canvas id="flower"></canvas>
+<div class="hint">ДЛЯ ТЕБЯ</div>
+<script>
+const canvas=document.getElementById('flower'),ctx=canvas.getContext('2d');
+let w,h,dpr=1,start=performance.now();
+function resize(){
+ dpr=Math.min(devicePixelRatio||1,2); w=innerWidth; h=innerHeight;
+ canvas.width=Math.floor(w*dpr); canvas.height=Math.floor(h*.78*dpr);
+ canvas.style.width=w+'px';canvas.style.height=(h*.78)+'px';
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+addEventListener('resize',resize);resize();
+function glowText(text,x,y,size,alpha){
+ ctx.save();ctx.font=`600 ${size}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.shadowColor='#ff4db8';ctx.shadowBlur=13;ctx.fillStyle=`rgba(255,174,224,${alpha})`;ctx.fillText(text,x,y);ctx.restore();
+}
+function frame(now){
+ const t=(now-start)/1000;
+ const pulse=(1-Math.cos(t* Math.PI*2/5))/2;
+ const open=.18+.82*pulse;
+ ctx.clearRect(0,0,w,h*.78);
+ const cx=w/2,cy=h*.78*.52;
+ const petals=8;
+ // faint halo
+ const halo=ctx.createRadialGradient(cx,cy,2,cx,cy,Math.min(w,h)*.43);
+ halo.addColorStop(0,'rgba(255,48,164,.12)');halo.addColorStop(1,'rgba(255,48,164,0)');
+ ctx.fillStyle=halo;ctx.fillRect(0,0,w,h*.78);
+ for(let p=0;p<petals;p++){
+   const angle=(Math.PI*2*p/petals)-Math.PI/2;
+   const length=Math.min(w,h)*(.19+.12*open);
+   const width=Math.min(w,h)*(.075+.035*open);
+   ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);
+   ctx.globalAlpha=.42+.58*open;
+   // petal made from repeated words along curved rows
+   for(let row=0;row<13;row++){
+     const u=(row+1)/14;
+     const half=Math.sin(u*Math.PI)*width;
+     const x=length*u;
+     const count=Math.max(1,Math.floor((half*2)/44));
+     for(let j=0;j<count;j++){
+       const yy=count===1?0:(j/(count-1)*2-1)*half;
+       const stagger=(row%2)*12;
+       glowText('для тебя',x,yy+stagger*.12,Math.max(7,Math.min(10,w/40)),.9*(1-u*.28));
+     }
+   }
+   // fine luminous petal outline
+   ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(length*.55,-width*1.4,length,0);ctx.quadraticCurveTo(length*.55,width*1.4,0,0);
+   ctx.strokeStyle='rgba(255,105,194,.22)';ctx.lineWidth=1;ctx.shadowColor='#ff39ad';ctx.shadowBlur=18;ctx.stroke();
+   ctx.restore();
+ }
+ // glowing center
+ const r=9+open*4;
+ const g=ctx.createRadialGradient(cx,cy,1,cx,cy,r*3);
+ g.addColorStop(0,'#fff0fa');g.addColorStop(.25,'#ff8bd1');g.addColorStop(1,'rgba(255,40,160,0)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r*3,0,Math.PI*2);ctx.fill();
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
